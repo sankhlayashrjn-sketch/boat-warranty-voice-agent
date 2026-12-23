@@ -10,7 +10,7 @@ Mesa School MRS #4 assessment, 23 Dec 2026. This is a case study that uses the M
 | Bolna agent ID | `de1bff60-42ae-4bf0-8386-7fb063d28836` |
 | Done when | The caller has a replacement number and a pickup slot, or a ticket number and a callback time |
 | Test results | [tests/test-log.md](tests/test-log.md): 13 of 13 deck tests pass in text chat |
-| Evals | [evals/evals.md](evals/evals.md) (Hinglish, interruptions, noise, abuse, random asks), [evals/results.md](evals/results.md): 19 of 19 chat evals pass; voice script in [evals/voice-test-script.md](evals/voice-test-script.md) |
+| Evals | [evals/evals.md](evals/evals.md) (Hinglish, interruptions, noise, abuse, random asks), [evals/results.md](evals/results.md): 20 of 20 chat evals pass; voice script in [evals/voice-test-script.md](evals/voice-test-script.md) |
 | One-page note | [docs/note.md](docs/note.md): latency, cost per call, business case |
 
 ## Architecture (components map)
