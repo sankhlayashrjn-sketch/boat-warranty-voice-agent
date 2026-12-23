@@ -15,7 +15,7 @@ Every number below is either measured (with its source) or marked **estimate**.
 | Slow test record (9200000450) | about 4.8 s | curl timing; the agent waited and continued (test 12) |
 
 **Where the time goes:** STT end of turn, then the LLM's first token, then the first TTS audio, plus any tool call. A filler line covers each tool call so the caller never hears 3 seconds or more of silence.
-**Against the 1.5 s target:** the text median of 1.8 s is already above it. To cut it: switch off the per-turn language check (about 0.3 s, since the prompt already mirrors Hinglish) and shorten the prompt (each turn resends about 4,600 input tokens).
+**Against the 1.5 s target:** the text median of 1.8 s is already above it. To cut it: shorten the prompt (each turn resent about 4,600 input tokens when measured; it is longer now). Switching off the per-turn language check would save about 0.3 s, but when tried it made the agent answer Hindi callers in English, so it stays on. The end-of-turn wait was raised to at most 3 s so callers can finish a phone number, which can add delay after an unfinished sentence.
 **If a provider fails:** Bolna supports fallback LLM, STT and TTS providers. If the sandbox fails, the agent retries once and then raises a ticket for a callback (test 13).
 
 ## 2. Cost per call

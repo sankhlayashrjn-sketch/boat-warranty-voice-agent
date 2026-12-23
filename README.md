@@ -1,6 +1,6 @@
 # boAt warranty replacement voice agent
 
-An inbound voice agent, built on Bolna, for a buyer whose boAt product has stopped working. It checks who is calling, checks the warranty, and books a free replacement pickup in one call. When it can't solve the problem, it raises a ticket and transfers the caller to a human.
+An inbound voice agent, built on Bolna, for a buyer whose boAt product has stopped working. It checks who is calling, checks the warranty, and books a free replacement pickup in one call. When it can't solve the problem, it asks whether to arrange a specialist callback, raises a ticket on a yes, reads the ticket number and callback time, thanks the caller and ends the call.
 
 Mesa School MRS #4 assessment, 23 Dec 2026. This is a case study that uses the Mesa mock API and mock data. It is not affiliated with or endorsed by boAt.
 
@@ -22,7 +22,7 @@ flowchart LR
     LLM -->|reply text| TTS[TTS<br/>ElevenLabs Turbo v2.5]
     TTS -->|speech| C
     LLM <-->|tool calls, JSON| API[(Mesa sandbox API<br/>/v1/d2c)]
-    LLM -->|after ticket| TR[Bolna Transfer Call<br/>to human +91 number]
+    LLM -->|after ticket| TR[Callback by specialist<br/>within the ticket's time]
     TR --> H[Human specialist]
     subgraph Bolna
       STT
@@ -41,8 +41,8 @@ flowchart LR
 | check_warranty | GET /d2c/warranty | Once it knows the order and the fault | "Let me check your warranty." |
 | get_pickup_slots | GET /d2c/pickup-slots | Only after the order is eligible | "Let me see when our courier can pick it up." |
 | book_replacement | POST /d2c/replacements | Only after a clear yes to a read-back date and slot | "Perfect. I am booking your replacement now." |
-| raise_ticket | POST /d2c/tickets | Before any transfer, or when stuck; asks the caller to confirm the summary first | "I understand. Let me raise this with a specialist right away." |
-| Transfer Call | Bolna built-in | Right after a ticket: damaged on arrival, wrong item, refund, angry caller, or a request for a human | "I'm connecting you to a specialist now. Please stay on the line." |
+| raise_ticket | POST /d2c/tickets | For a specialist callback, after the caller says yes to it | "I understand. Let me raise this with a specialist right away." |
+| Transfer Call | Bolna built-in | Connected but not used: a browser web call cannot transfer ("unsupported transfer provider"), so every handoff is a callback | n/a |
 
 ## Call flow
 
@@ -53,7 +53,7 @@ flowchart TD
     V -- verified false --> B2[Ask pincode again<br/>share nothing] --> V
     V -- 2 failures or 404/500 twice --> T
     V -- verified --> O[Which order? What is wrong?]
-    O -- damaged, wrong item, refund,<br/>angry, wants a human --> T[Confirm summary<br/>raise_ticket] --> X[Read TKT number<br/>Transfer Call]
+    O -- damaged, wrong item, refund,<br/>angry, wants a human --> T[Offer callback, get yes<br/>raise_ticket] --> X[Read TKT number and time<br/>Thank you, end call]
     O --> W{check_warranty}
     W -- not eligible --> T2[Explain reason<br/>offer ticket]
     W -- replacement already open --> R1[Read RPL and pickup<br/>book nothing]
@@ -94,15 +94,15 @@ docs/note.md             One-page note: latency, cost per call, business case
 2. **Agent tab:** paste the welcome message below, and paste [agent/prompt.md](agent/prompt.md) into the prompt canvas.
    > Hi, this is Riya, boAt's AI support assistant. I can help with a faulty product or an order. May I have your registered mobile number, please?
 3. **Intelligence tab:** set the provider to `google`, the model to Gemini 3.7 Flash, and the temperature to 0.2.
-4. **Languages & Voice tab:** add English as the default and Hindi as a second language ("requested or auto detected"). Use Deepgram Flux (Multilingual) for STT and ElevenLabs Turbo v2.5, voice Anika, for TTS. Engine tab: endpointing 500 ms, 3 words before interrupting, hang up after 30 s of silence.
-5. **Tools tab:** for each file in `agent/tools/`, click **Write manually**, paste the JSON, and replace `YOUR_MESA_API_KEY` with the class key. Then add **Transfer Call** with a `+91` number and switch the pre-call webhook off.
+4. **Languages & Voice tab:** add English as the default and Hindi as a second language ("requested or auto detected"). **In both languages** use Deepgram Flux (Multilingual) for STT (end-of-turn threshold 0.8, timeout 1000 ms) and ElevenLabs Turbo v2.5, voice "Anika - Customer Care Agent", speed 0.85, stability 0.8, buffer 200, for TTS. If Hindi has a different voice, the caller hears a second person. Engine tab: endpointing 500 ms, 3 words before interrupting, hang up after 30 s of silence.
+5. **Tools tab:** for each file in `agent/tools/`, click **Write manually**, paste the JSON, and replace `YOUR_MESA_API_KEY` with the class key. Switch the pre-call webhook off. **Intelligence tab:** max tokens 1000 (at 250, Gemini 3.7 Flash's hidden reasoning used up the budget and replies were cut off mid-sentence). **Engine tab:** hang up on 15 s of silence; final call message "Thank you for reaching out to boAt. Have a great day!" (Hindi: "boAt se sampark karne ke liye dhanyavaad. Aapka din shubh ho!"). Bolna has no agent-side hang-up, so the call ends on that silence timeout after the closing line. Pronunciation: boAt = "boat" (बोट in Hindi).
 6. Save, then test with **Chat with agent** and **Web Call** against the seed records in the test log.
 
 Keys never go in this repository. The Mesa key goes only into Bolna's tool fields, and the Bolna API key goes only into the submission sheet.
 
 ## Known limits
 
-- **Text chat only so far.** The deck's tests were run in Bolna text chat. Still to check on a voice call: the filler line during a slow tool, how IDs sound, interruptions, the switch to Hindi, and the live transfer. A transfer may need a real phone line rather than a browser web call.
+- **Text chat only so far.** The deck's tests were run in Bolna text chat. Still to check on a voice call: the filler line during a slow tool, how IDs sound, interruptions, and the switch to Hindi. Live voice calls on 23 Dec found and fixed: voice change on language switch, fast speech, cut-off numbers, sympathy line while a number was given, English-only replies, "sahi hai" wording, a pincode read-back loop, replies cut off by the token limit, and slow turns (3 s end-of-turn wait cut to 1 s).
 - **Chat mixes up input.** In text chat, the agent once took two messages typed close together as one.
 - **The sandbox keeps no state.** A booking does not block a second booking for the same order in a later call. Real systems need a duplicate check on the server side, not only the prompt rule.
 - **A prompt is not a guarantee.** The guardrails lower the risk. Each fix in the test log was found by testing, and new phrasing may find new gaps.

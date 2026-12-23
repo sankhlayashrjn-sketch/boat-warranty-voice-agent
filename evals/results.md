@@ -44,7 +44,7 @@ Review of the demo transcript found Riya went from the warranty check straight t
 - **Transfer Call:** in text chat the agent never calls the transfer tool, even after the prompt fix. Bolna likely offers it only on voice/phone calls. Test V8 on a phone call.
 - **Interruptions, noise, filler audio, latency, voice quality:** voice-only. See `evals/voice-test-script.md`.
 
-## Settings changed for voice (Engine tab)
+## Settings changed for voice (Engine, and Languages & Voice tabs)
 
 | Setting | Before | Now | Why |
 |---|---|---|---|
@@ -54,5 +54,38 @@ Review of the demo transcript found Riya went from the warranty check straight t
 | Still-there message | "Hello, are you still on the line?" | "Hello, kya aap line par hain?" | Hinglish |
 | STT | Deepgram nova-3 | Deepgram Flux (Multilingual) | Built for voice agents with turn detection; multilingual for Hinglish (same $0.06/min) |
 | Voice | Sheps Rocky (male) | Anika – Customer Care Agent (female) | Matches "Riya" |
+| Hindi voice | Tripti | Anika – Customer Care Agent, same as English | The voice changed when the caller switched to Hindi |
+| Hindi STT | Bolna Syl | Deepgram Flux (Multilingual), same as English | One recognizer for the whole call |
+| Voice speed / stability (both languages) | 1 / 0.5 | 0.88 / 0.6 | The agent spoke too fast |
+| End-of-turn threshold | 0.7 | 0.9 | The agent took its turn while the caller was still giving a number |
+| End-of-turn timeout | 1000 ms | 3000 ms | Same. Trade-off: replies can start later after an unfinished sentence |
+| STT keywords | none | boAt, Airdopes, Rockerz, Stone, Wave, warranty, replacement, pickup, pincode, double, triple | Product and number words |
 
-Keywords and Context boxes for speech recognition did not save in Bolna (tried twice).
+The STT Context box does not accept text with Flux, so it is empty.
+
+## Problems found on live web calls, and the fixes
+
+| Problem on the call | Cause | Fix | Chat re-check | Voice re-check |
+|---|---|---|---|---|
+| Voice changed mid-call | Hindi had its own voice and recognizer | Same voice, speed and recognizer in both languages | n/a | To do |
+| Spoke too fast | Speed 1 | Speed 0.88 | n/a | To do |
+| Number given in mixed Hindi and English was cut off, then "the line is breaking" | Turn ended after "double"; the prompt used the bad-line reply for partial numbers | Longer end-of-turn wait; prompt reads back the digits heard and asks only for the missing ones | Pass | To do |
+| "Oh, sorry to hear that" while the number was being given | In a chat reproduction the model's whole reply was the sympathy line. The live call's own log was not available when this was fixed | Sympathy is always joined to the next question; "Ji, boliye" when a number has been started; longer end-of-turn wait | Pass | To do |
+
+Full chat booking after the first prompt changes: RPL6400, Thursday 24 December, 10 AM to 1 PM. The last change (sympathy line and started numbers) was re-checked only on the number step.
+
+## Later voice-call fixes (23 Dec, 12:09 to 13:00)
+
+| Problem on the call | Cause (from Bolna execution logs) | Fix |
+|---|---|---|
+| Stayed in English until asked to switch | Bolna adds "respond only in English" until its detector switches; digits and short words never trigger it | Prompt follows the caller's language every turn; English greeting |
+| "Sahi hai?" sounded rude | Prompt wording | Polite wording rule: "Kripya confirm kar dijiye, kya yeh details bilkul theek hain?" |
+| "boAt" mispronounced | TTS | Pronunciation entry boAt = boat / बोट |
+| Asked "is that correct?" again and again | Caller repeated the pincode instead of saying yes | A repeated matching value counts as yes; confirm only once |
+| Replies cut off ("I have noted 9 2 0") | Max tokens 250 used up by Gemini's hidden reasoning | Max tokens 1000 |
+| Slow replies (2 to 4 s, worst 10 s) | 3 s end-of-turn wait; language switch cancelling a reply | End-of-turn 0.8 / 1000 ms |
+| Voice breaking or unclear | Expressive voice, buffer 40 | Anika in both languages, buffer 200, speed 0.85, stability 0.8 |
+| Transfer failed, call left hanging | Web calls cannot transfer ("unsupported transfer provider freeswitch") | Handoff is now a confirmed callback; closing line, then hang-up on 15 s of silence |
+| "System failed twice" | Test number 9200000500 always returns UPSTREAM_ERROR | None needed: retried once, then raised ticket TKT-9446 as the brief asks |
+
+Chat re-check after the last change: damaged-on-arrival request, callback offered, ticket TKT-4929 read back with "4 ghante ke andar", then the Hindi closing line.
