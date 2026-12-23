@@ -88,4 +88,6 @@ Full chat booking after the first prompt changes: RPL6400, Thursday 24 December,
 | Transfer failed, call left hanging | Web calls cannot transfer ("unsupported transfer provider freeswitch") | Handoff is now a confirmed callback; closing line, then hang-up on 15 s of silence |
 | "System failed twice" | Test number 9200000500 always returns UPSTREAM_ERROR | None needed: retried once, then raised ticket TKT-9446 as the brief asks |
 
+| "Let me connect you with Agent Yash" right after the caller confirmed the pickup | "Perfect. Yes. You can do that" switched the call from Hindi to English; every automatic switch plays the hand-in line | Language switching set to "the caller requested for it"; hand-in message kept |
+
 Chat re-check after the last change: damaged-on-arrival request, callback offered, ticket TKT-4929 read back with "4 ghante ke andar", then the Hindi closing line.
