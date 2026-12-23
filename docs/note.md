@@ -2,20 +2,33 @@
 
 Every number below is either measured (with its source) or marked **estimate**.
 
+**What is in this folder (repo):**
+
+| Item | Where |
+|---|---|
+| Prompt (live in Bolna) | [agent/prompt.md](../agent/prompt.md) |
+| Guardrails block | [guardrails.md](../guardrails.md) |
+| Tool JSON (6 tools, Mesa key replaced by a placeholder) | [agent/tools/](../agent/tools/) |
+| Test log (13 brief tests) | [tests/test-log.md](../tests/test-log.md) |
+| Evals and live voice-call fixes | [evals/results.md](../evals/results.md), [evals/evals.md](../evals/evals.md) |
+| Setup, flow diagram, Bolna settings | [README.md](../README.md) |
+
+Live agent: Bolna agent ID `de1bff60-42ae-4bf0-8386-7fb063d28836`, "Riya", English and Hinglish, Gemini 3.7 Flash + ElevenLabs + Deepgram Flux.
+
 ## 1. Latency per turn
 
 | Measure | Value | Source |
 |---|---|---|
 | Median reply time per turn (text chat) | 1.8 s | Bolna execution logs, LLM time for the 11 turns of one Hinglish booking (23 Dec) |
 | Worst reply time per turn (text chat) | 4.5 s | Same |
-| Language check added each turn | 0.26 to 0.32 s | Same logs, `llm_language_switch` step |
-| Median and worst on a voice call | **To measure**: voice adds speech-to-text and first-audio time | Bolna Call History, Debug tab, after the voice test calls |
+| Language check added each turn | 0.26 to 0.32 s | Same logs, `llm_language_switch` step (now switches only when the caller asks) |
+| Reply time on a voice call | 2 to 4 s per turn, worst 10 s when a language switch cancelled a reply | Bolna execution log, web call at 12:44, 23 Dec (before the end-of-turn wait was cut from 3 s to 1 s) |
 | raise_ticket tool call | 430 ms | Bolna transcript, test 11 (chat) |
 | Sandbox look-ups (direct, from a laptop in India) | 0.20 to 0.88 s | curl timings, 23 Dec |
 | Slow test record (9200000450) | about 4.8 s | curl timing; the agent waited and continued (test 12) |
 
 **Where the time goes:** STT end of turn, then the LLM's first token, then the first TTS audio, plus any tool call. A filler line covers each tool call so the caller never hears 3 seconds or more of silence.
-**Against the 1.5 s target:** the text median of 1.8 s is already above it. To cut it: shorten the prompt (each turn resent about 4,600 input tokens when measured; it is longer now). Switching off the per-turn language check would save about 0.3 s, but when tried it made the agent answer Hindi callers in English, so it stays on. The end-of-turn wait was raised to at most 3 s so callers can finish a phone number, which can add delay after an unfinished sentence.
+**Against the 1.5 s target:** the text median of 1.8 s is already above it. To cut it: shorten the prompt (each turn resent about 4,600 input tokens when measured; it is longer now). Language now switches only when the caller asks; the prompt makes Riya reply in the caller's language each turn, so automatic switches (which cancelled replies and played a hand-in line) are avoided. The end-of-turn wait is now at most 1 s (threshold 0.8); at 3 s it added the delay callers noticed on voice calls.
 **If a provider fails:** Bolna supports fallback LLM, STT and TTS providers. If the sandbox fails, the agent retries once and then raises a ticket for a callback (test 13).
 
 ## 2. Cost per call
