@@ -9,14 +9,15 @@ Mesa School MRS #4 assessment, 23 Dec 2026. This is a case study that uses the M
 | Agent | `boAt Warranty Replacement - Riya` |
 | Bolna agent ID | `de1bff60-42ae-4bf0-8386-7fb063d28836` |
 | Done when | The caller has a replacement number and a pickup slot, or a ticket number and a callback time |
-| Test results | [tests/test-log.md](tests/test-log.md): 13 of 13 deck tests and 2 guardrail tests pass in text chat |
+| Test results | [tests/test-log.md](tests/test-log.md): 13 of 13 deck tests pass in text chat |
+| Evals | [evals/evals.md](evals/evals.md) (Hinglish, interruptions, noise, abuse, random asks), [evals/results.md](evals/results.md): 19 of 19 chat evals pass; voice script in [evals/voice-test-script.md](evals/voice-test-script.md) |
 | One-page note | [docs/note.md](docs/note.md): latency, cost per call, business case |
 
 ## Architecture (components map)
 
 ```mermaid
 flowchart LR
-    C[Caller<br/>phone or web call] -->|speech| STT[STT<br/>Deepgram nova-3]
+    C[Caller<br/>phone or web call] -->|speech| STT[STT<br/>Deepgram Flux Multilingual]
     STT -->|text| LLM[LLM<br/>Gemini 3.7 Flash<br/>temp 0.2]
     LLM -->|reply text| TTS[TTS<br/>ElevenLabs Turbo v2.5]
     TTS -->|speech| C
@@ -93,7 +94,7 @@ docs/note.md             One-page note: latency, cost per call, business case
 2. **Agent tab:** paste the welcome message below, and paste [agent/prompt.md](agent/prompt.md) into the prompt canvas.
    > Hi, this is Riya, boAt's AI support assistant. I can help with a faulty product or an order. May I have your registered mobile number, please?
 3. **Intelligence tab:** set the provider to `google`, the model to Gemini 3.7 Flash, and the temperature to 0.2.
-4. **Languages & Voice tab:** add English as the default and Hindi as a second language ("requested or auto detected"). Use Deepgram nova-3 for STT and ElevenLabs Turbo v2.5 for TTS.
+4. **Languages & Voice tab:** add English as the default and Hindi as a second language ("requested or auto detected"). Use Deepgram Flux (Multilingual) for STT and ElevenLabs Turbo v2.5, voice Anika, for TTS. Engine tab: endpointing 500 ms, 3 words before interrupting, hang up after 30 s of silence.
 5. **Tools tab:** for each file in `agent/tools/`, click **Write manually**, paste the JSON, and replace `YOUR_MESA_API_KEY` with the class key. Then add **Transfer Call** with a `+91` number and switch the pre-call webhook off.
 6. Save, then test with **Chat with agent** and **Web Call** against the seed records in the test log.
 
