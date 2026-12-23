@@ -82,7 +82,7 @@ These rules are written into the prompt ([agent/prompt.md](agent/prompt.md)). Th
 
 ```
 agent/prompt.md                 System prompt live in Bolna (English start, follows the caller's language)
-agent/prompt-history/v1..v4     Every earlier prompt version, one file per commit (v4 = current)
+agent/prompt-history/v1..v5     Every prompt version, oldest first (v5 = current)
 agent/tools/*.json              The 6 custom function tools, as pasted into Bolna (key replaced by a placeholder)
 scripts/make_tools.py           Regenerates agent/tools/*.json
 guardrails.md                   Guardrail design and the guardrail test list

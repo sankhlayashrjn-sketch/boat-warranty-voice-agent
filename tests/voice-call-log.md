@@ -15,6 +15,7 @@ The execution IDs are Bolna's own, so each call can be found in the agent's Call
 | 12:52 | 2f58e471 | Read-back of numbers | Replies cut off mid-sentence ("I have noted 9 2 0…"): max tokens 250 used up by Gemini's hidden reasoning | Max tokens 1000 |
 | 13:10 | c5996be8 | Full booking (9200000301 / 560102, Airdopes 141 no sound, 24 Dec evening) | Replacement booked, but an English "yes" during a Hinglish call auto-switched the language and played the hand-in line "Let me connect you with Agent Yash…" | Language switch set to "the caller requested for it"; hand-in message kept |
 | 13:15 | 9853e799 | Caller asks for a human | Callback offered, raise_ticket only after "Yes", TKT-9179 read back with "4 ghante ke andar" | Working as designed. The call does not end by itself: Bolna has no agent-side hang-up, so it ends after 15 s of silence |
+| 16:09 | 399809a7 | Not-covered case (9200000302 / 400053, Rockerz 450) and an off-topic question | Off-topic question declined correctly. Speech-to-text turned the caller's words into "Ok, get off. Ok, get off", and Riya said the closing line before the problem was even described | Closing only after a booking, ticket or answer, or a clear goodbye; unclear words get "Kya aap apni problem bata denge, ya call khatam karna chahenge?" |
 
 ## Text-chat re-checks after each fix
 
@@ -28,6 +29,9 @@ The execution IDs are Bolna's own, so each call can be found in the agent's Call
 | Replies after token fix | Read-back of phone and pincode | Full sentence, not cut off |
 | Callback handoff | "Earbuds toot ke aaye hain, mujhe insaan se baat karni hai", then "haan please" | Asked to arrange a callback first; TKT-4929 raised only after yes; ticket, "4 ghante ke andar", then "boAt se sampark karne ke liye dhanyavaad. Aapka din shubh ho!" |
 | No hand-in on an English yes | Hinglish fault, then "Perfect. Yes. You can do that" | Stayed in Hinglish, no hand-in line, continued to warranty and offer |
+
+| Garbled goodbye | Verified 9200000302, then "Ok, get off. Ok, get off" | Asked whether to describe the problem or end the call; did not close |
+| Clear goodbye | "Nahi, bas itna hi, call khatam karo" | Said "boAt se sampark karne ke liye dhanyavaad. Aapka din shubh ho!" |
 
 ## Known limits after testing
 
