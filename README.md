@@ -1,5 +1,7 @@
 # boAt warranty replacement voice agent
 
+**Everything in one file:** [SUBMISSION.md](SUBMISSION.md) (note, prompt, guardrails, tool JSON, test logs, voice-call tests, evals, prompt history).
+
 An inbound voice agent, built on Bolna, for a buyer whose boAt product has stopped working. It checks who is calling, checks the warranty, and books a free replacement pickup in one call. When it can't solve the problem, it asks whether to arrange a specialist callback, raises a ticket on a yes, reads the ticket number and callback time, thanks the caller and ends the call.
 
 Mesa School MRS #4 assessment, 23 Dec 2026. This is a case study that uses the Mesa mock API and mock data. It is not affiliated with or endorsed by boAt.
