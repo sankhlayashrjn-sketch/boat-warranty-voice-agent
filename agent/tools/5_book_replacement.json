@@ -1,0 +1,45 @@
+{
+  "name": "book_replacement",
+  "description": "Use this only after you read back the product, issue, pickup date and slot and the caller said a clear yes. Never call it on 'maybe', 'let me think' or silence. Call it once. Then read the replacement number back slowly.",
+  "pre_call_message": "Perfect. I am booking your replacement now.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "order_id": {
+        "type": "string",
+        "description": "Order ID, for example BOAT-482301."
+      },
+      "issue": {
+        "type": "string",
+        "description": "Same issue value you sent to check_warranty."
+      },
+      "pickup_date": {
+        "type": "string",
+        "description": "Date the caller chose from get_pickup_slots, in YYYY-MM-DD format, for example 2026-12-24."
+      },
+      "slot": {
+        "type": "string",
+        "description": "Slot the caller chose: morning, afternoon or evening."
+      }
+    },
+    "required": [
+      "order_id",
+      "issue",
+      "pickup_date",
+      "slot"
+    ]
+  },
+  "key": "custom_task",
+  "value": {
+    "method": "POST",
+    "param": {
+      "order_id": "%(order_id)s",
+      "issue": "%(issue)s",
+      "pickup_date": "%(pickup_date)s",
+      "slot": "%(slot)s"
+    },
+    "url": "https://api-production-ace1b4c4.up.railway.app/v1/d2c/replacements",
+    "api_token": "Bearer YOUR_MESA_API_KEY",
+    "headers": {}
+  }
+}

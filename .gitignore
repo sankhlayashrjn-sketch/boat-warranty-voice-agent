@@ -1,0 +1,13 @@
+# secrets: never commit
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+secrets/
+
+# local
+node_modules/
+__pycache__/
+.venv/
+.claude/settings.local.json
