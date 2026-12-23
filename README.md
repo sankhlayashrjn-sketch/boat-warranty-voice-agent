@@ -79,13 +79,18 @@ These rules are written into the prompt ([agent/prompt.md](agent/prompt.md)). Th
 ## Repository layout
 
 ```
-agent/prompt.md          System prompt pasted into Bolna (English default, Hindi auto-switch)
-agent/tools/*.json       The 6 custom function tools, as pasted into Bolna (key replaced by a placeholder)
-scripts/make_tools.py    Regenerates agent/tools/*.json
-guardrails.md            Guardrail design and the guardrail test list
-tests/test-log.md        Pass/fail log for the 13 deck tests, guardrail tests and fixes
-docs/note.md             One-page note: latency, cost per call, business case
-.env.example             Names of the local settings (real values live in git-ignored .env.local)
+agent/prompt.md                 System prompt live in Bolna (English start, follows the caller's language)
+agent/prompt-history/v1..v4     Every earlier prompt version, one file per commit (v4 = current)
+agent/tools/*.json              The 6 custom function tools, as pasted into Bolna (key replaced by a placeholder)
+scripts/make_tools.py           Regenerates agent/tools/*.json
+guardrails.md                   Guardrail design and the guardrail test list
+tests/test-log.md               Pass/fail log for the 13 brief tests, guardrail tests and fixes (text chat)
+tests/voice-call-log.md         Live web-call tests (with Bolna execution IDs), causes, fixes, chat re-checks
+evals/evals.md                  Eval suite: noise, barge-in, Hinglish, slot filling
+evals/results.md                Eval results and Bolna settings changed after voice calls
+evals/voice-test-script.md      Script used for the voice test calls
+docs/note.md                    One-page note: folder index, latency, cost per call, business case
+.env.example                    Names of the local settings (real values live in git-ignored .env.local)
 ```
 
 ## Setup (rebuild the agent)
